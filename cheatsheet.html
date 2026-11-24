@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet CCAR-F — Claude Certified Architect Foundations</title>
+<meta name="description" content="CCAR-F（Claude Certified Architect – Foundations）の重要知識を試験 5 ドメイン別にまとめ、よくある罠とクイック判断表を付けたチートシート。">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --bg-card: #ffffff;
+    --bg-card-2: #f0eee8;
+    --border: #dedbd3;
+    --text: #1d1c1a;
+    --text-dim: #6b6862;
+    --accent: #2f5d8a;
+    --accent-dim: #24476b;
+    --accent-bg: #e3ecf5;
+    --green: #2e7d4f;
+    --green-bg: #e2f2e8;
+    --red: #b3412f;
+    --red-bg: #f8e4df;
+    --amber: #9a6a12;
+    --amber-bg: #fdf0d5;
+    --purple: #6d4aa8;
+    --purple-bg: #efe8fb;
+    --purple-text: #4a2f82;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    background: var(--bg-card-2);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+  }
+
+  .shell { display: grid; grid-template-columns: 220px minmax(0,1fr); max-width: 1180px; margin: 0 auto; }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+  nav.toc {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 24px 16px 24px 20px; border-right: 1px solid var(--border);
+  }
+  @media (max-width: 860px) { nav.toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); } }
+  nav.toc .back { display: block; font-size: 13px; color: var(--text-dim); text-decoration: none; margin-bottom: 4px; }
+  nav.toc .back:hover { color: var(--text); }
+  nav.toc .brand { font-weight: 700; font-size: 15px; margin: 10px 0 2px; }
+  nav.toc .sub { font-size: 11.5px; color: var(--text-dim); margin-bottom: 18px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; margin-bottom: 1px; }
+  nav.toc a.item {
+    display: flex; gap: 8px; align-items: baseline; text-decoration: none; color: var(--text-dim);
+    font-size: 13px; padding: 5px 8px; border-radius: 8px;
+  }
+  nav.toc a.item:hover { background: var(--bg-card-2); color: var(--text); }
+  nav.toc a.item::before { content: counter(toc, decimal-leading-zero); font-size: 10.5px; color: var(--border); font-weight: 700; }
+
+  main { padding: 24px 28px 90px; }
+  @media (max-width: 600px) { main { padding: 20px 14px 70px; } }
+
+  header.hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+    padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--border);
+  }
+  header.hero h1 { font-size: 22px; margin: 0 0 4px; }
+  header.hero .tagline { color: var(--text-dim); font-size: 13.5px; max-width: 48ch; }
+  .weights { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; max-width: 420px; }
+  .weight-pill {
+    display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border-radius: 10px;
+    font-size: 10.8px; min-width: 76px; border: 1px solid transparent;
+  }
+  .weight-pill b { font-size: 15px; }
+  .w-blue { background: var(--accent-bg); color: var(--accent); }
+  .w-red { background: var(--red-bg); color: var(--red); }
+  .w-amber { background: var(--amber-bg); color: var(--amber); }
+  .w-green { background: var(--green-bg); color: var(--green); }
+
+  section { margin-bottom: 34px; scroll-margin-top: 14px; }
+  section > h2 {
+    display: flex; align-items: center; gap: 10px; font-size: 17px; margin: 0 0 12px;
+    padding-bottom: 7px; border-bottom: 2px solid var(--border);
+  }
+  section > h2 .tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px;
+  }
+  h3 { font-size: 14px; margin: 18px 0 7px; }
+  p { margin: 6px 0; font-size: 13.5px; line-height: 1.6; }
+  .lead { color: var(--text-dim); font-size: 13px; margin: -4px 0 12px; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { padding: 8px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-card-2); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--text-dim); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child, th:first-child { font-weight: 600; white-space: nowrap; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .card h4 { margin: 0 0 6px; font-size: 13px; }
+  .card ul, .card ol { margin: 4px 0 0; padding-left: 18px; font-size: 12.8px; }
+  .card li { margin-bottom: 3px; }
+
+  .trap {
+    background: var(--purple-bg); border: 1px solid var(--purple); border-left: 3px solid var(--purple);
+    border-radius: 0 10px 10px 0; padding: 9px 13px; margin: 8px 0; font-size: 13px; color: var(--purple-text); line-height: 1.55;
+  }
+  .trap b { color: var(--purple-text); }
+
+  .kw { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px,1fr)); gap: 8px; margin-top: 6px; }
+  .kw div { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+  .kw div b { display: block; color: var(--accent); font-size: 11.8px; margin-bottom: 2px; }
+
+  .seq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.8px; margin: 6px 0; }
+  .seq span.step { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 7px; padding: 4px 9px; font-weight: 600; }
+  .seq span.arrow { color: var(--text-dim); }
+
+  footer.page-footer {
+    color: var(--text-dim); font-size: 12px; line-height: 1.6; text-align: center; padding: 18px 0 0;
+    border-top: 1px solid var(--border); margin-top: 10px;
+  }
+  footer.page-footer a { color: var(--text-dim); text-decoration: underline; }
+  footer.page-footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="toc">
+    <a class="back" href="index.html">&larr; 資格を選ぶ</a>
+    <a class="back" href="ccar-f.html">&larr; 学習・練習問題ページへ戻る</a>
+    <div class="brand">Cheat Sheet CCAR-F</div>
+    <div class="sub">Claude Certified Architect – Foundations — 試験 5 ドメイン</div>
+    <ol>
+      <li><a class="item" href="#overview">試験概要と問題の読み方</a></li>
+      <li><a class="item" href="#d1">Agentic Architecture &amp; Orchestration</a></li>
+      <li><a class="item" href="#d2">Tool Design &amp; MCP Integration</a></li>
+      <li><a class="item" href="#d3">Claude Code Configuration &amp; Workflows</a></li>
+      <li><a class="item" href="#d4">Prompt Engineering &amp; Structured Output</a></li>
+      <li><a class="item" href="#d5">Context Management &amp; Reliability</a></li>
+      <li><a class="item" href="#examday">試験当日のチートシート</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div>
+        <h1>CCAR-F — Cheat Sheet</h1>
+        <div class="tagline">Claude Certified Architect – Foundations。試験はシナリオ形式で、API 構文の暗記ではなく、アーキテクチャ上のトレードオフ（reliability/cost/latency/safety）を正しく判断できるかが問われます。</div>
+      </div>
+      <div class="weights">
+        <div class="weight-pill w-red"><b>27%</b>D1 Agentic Architecture</div>
+        <div class="weight-pill w-green"><b>20%</b>D3 Claude Code Config</div>
+        <div class="weight-pill w-green"><b>20%</b>D4 Prompt &amp; Structured Out</div>
+        <div class="weight-pill w-amber"><b>18%</b>D2 Tool Design &amp; MCP</div>
+        <div class="weight-pill w-blue"><b>15%</b>D5 Context &amp; Reliability</div>
+      </div>
+    </header>
+
+    <section id="overview">
+      <h2>試験概要</h2>
+      <div class="tbl-wrap"><table>
+        <tr><th>項目</th><th>内容</th></tr>
+        <tr><td>試験コード</td><td>CCAR-F（Pearson VUE、旧称 CCA-F）</td></tr>
+        <tr><td>問題数 / 試験時間</td><td>60 問、120 分（1 問あたり約 2 分）</td></tr>
+        <tr><td>出題形式</td><td>Multiple-choice &amp; multiple-response、シナリオ形式</td></tr>
+        <tr><td>スコア / 合格点</td><td>100〜1000（スケールスコア、算出方法は非公開）/ <b>720</b></td></tr>
+        <tr><td>受験料</td><td>$125 USD</td></tr>
+        <tr><td>有効期間 / 受験回数</td><td>12 か月 / 12 か月以内に最大 4 回（再受験まで 14/30/90 日の待機）</td></tr>
+        <tr><td>受験資格</td><td>前提資格は不要だが、Claude Partner Network（CPN）加盟組織に所属している必要あり</td></tr>
+      </table></div>
+      <p class="lead">D1 + D3 + D4 = 試験の <b>67%</b> → 最優先で復習。ただし、どのドメインも突出しているわけではない。</p>
+
+      <h3>なぜ「Architecture」がキーワードなのか</h3>
+      <p>Developer は「API をどう呼ぶか？」を問う。Architect は「この volume、予算、latency SLA、リスクプロファイルのもとで、どの model/pattern/retrieval/guardrail の組み合わせがユーザーに最も役立つか？」を問う。誤答の選択肢は多くの場合<b>技術的には動く</b>が、問題文の制約からずれている — 例えば、2 ステップの prompt chain で安く予測可能に処理できる作業に、完全に自律的な agent を提案するなど。</p>
+
+      <h3>出題範囲に含まれないもの</h3>
+      <div class="card"><p class="lead" style="margin:0">Fine-tuning · API の認証/課金 · MCP server のデプロイ/ホスティング · streaming の詳細 · 具体的な rate limit と料金 · モデル比較の指標 · embeddings/vector DB · computer use · vision · prompt caching の深い詳細（機能が存在することを知っていれば十分）。</p></div>
+
+      <h3>シナリオの読み方（architecture lens）</h3>
+      <div class="grid2">
+        <div class="card"><ul>
+          <li>ユーザーが本当に必要としている<b>成果（outcome）</b>は何か — 具体的な実装方法とは切り離して考える</li>
+          <li><b>間違えたときのコスト</b>はどれくらいか？（規制/医療と映画のおすすめではまったく違う）</li>
+          <li>処理の流れは<b>事前に予測できるか</b>？ 予測可能 → workflow、オープンで実行時の判断が必要 → agent</li>
+        </ul></div>
+        <div class="card"><ul>
+          <li><b>必要最小限</b>のツール権限は何か（least privilege）？</li>
+          <li>model/prompt/tool を変更した後も、システムが<b>正しく動き続けている</b>とどう確認するか？ → evaluation &amp; monitoring</li>
+          <li>データをどこから取得するか — retrieval/tool の設計に影響する</li>
+        </ul></div>
+      </div>
+      <div class="trap"><b>よくある罠：</b>「念のため」最も強力・最も自律的な選択肢を選ぶ（試験は過剰な autonomy を減点する）；トレードオフで考えずに API パラメータを暗記する；受験料や受験資格について古い情報を使う。</div>
+    </section>
+
+    <section id="d1">
+      <h2>1. Agentic Architecture &amp; Orchestration <span class="tag" style="background:var(--red-bg);color:var(--red)">27%</span></h2>
+
+      <h3>Augmented LLM と基本原則</h3>
+      <p>すべては 1 つの単位から始まる：<b>augmented LLM</b> — retrieval、tool、memory で強化された 1 回の model call。原則：<i>できるだけシンプルな解決策を探し、必要なときだけ複雑さを増やす</i> — 1 回の呼び出しから始め、ユースケースが本当に必要とするときに retrieval → structured output → tool → agent と追加していく。</p>
+
+      <h3>5 つの workflow pattern + Agent（必須暗記）</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Pattern</th><th>仕組み</th><th>使う場面</th></tr>
+        <tr><td>Prompt chaining</td><td>前のステップの出力を次のステップの入力にする、固定の経路</td><td>タスクが事前にわかっている一連のステップに分解できる</td></tr>
+        <tr><td>Routing</td><td>1 回の呼び出しで分類し、専用の model/prompt に振り分ける</td><td>入力が別々の処理を必要とする複数のグループに分かれる</td></tr>
+        <tr><td>Parallelization</td><td>並列実行（sectioning または voting）してから統合する</td><td>サブタスクが独立している、または信頼性を上げるため複数の「意見」が必要</td></tr>
+        <tr><td>Orchestrator-workers</td><td>中央の LLM が実行時に動的に作業を分割し、worker に割り当てる</td><td>サブタスクの数や形が事前にわからない</td></tr>
+        <tr><td>Evaluator-optimizer</td><td>1 つの model が生成し、別の model が採点/フィードバックし、繰り返す</td><td>明確な評価基準があり、反復で測定可能な改善ができる</td></tr>
+        <tr><td>Autonomous agent</td><td>model が計画し、tool で行動し、観察し、停止条件まで繰り返す</td><td>オープンな問題で、手順をハードコードできない</td></tr>
+      </table></div>
+      <div class="trap"><b>罠：</b><b>routing</b>（分類ゲート、1 本の固定経路）と <b>orchestrator-workers</b>（planner が動的に複数のサブタスクを生成）の混同；<b>parallelization</b>（固定のサブタスクを並列実行）と orchestrator-workers（実行時にサブタスクを発見）の混同；<b>evaluator-optimizer</b>（品質フィードバックに基づく反復）と routing（1 回きりの判断）の混同。</div>
+
+      <h3>Workflow か Agent か？</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>シナリオ内のシグナル</th><th>Workflow 寄り</th><th>Agent 寄り</th></tr>
+        <tr><td>手順が事前にわかっている</td><td>はい</td><td>いいえ</td></tr>
+        <tr><td>入力によってステップ数が変わる</td><td>いいえ</td><td>はい</td></tr>
+        <tr><td>間違えたときのコストが高い / 規制対象</td><td>はい（制限と監査が容易）</td><td>ガードレールが厳格な場合のみ</td></tr>
+        <tr><td>予測可能な cost/latency が必要</td><td>はい</td><td>いいえ</td></tr>
+      </table></div>
+      <p class="lead">Agent が適切なのは 3 つのガードレールが揃っているとき：<b>stopping condition</b>（ターン/予算の上限）、<b>sandboxing</b>（アクションを本番環境から隔離）、<b>human checkpoint</b>（取り消せないアクションの前に plan/diff を承認）。3 つとも欠けている → たいていは誤答の選択肢。</p>
+
+      <h3>Agentic ループ（3 段階）</h3>
+      <div class="seq">
+        <span class="step">1. Gather context</span><span class="arrow">→</span>
+        <span class="step">2. Take action (tool_use)</span><span class="arrow">→</span>
+        <span class="step">3. Verify the work</span><span class="arrow">→</span>
+        <span class="step">停止条件まで繰り返す</span>
+      </div>
+      <p>停止するのは：タスクの検証が完了したとき、ターン/トークン予算を使い切ったとき、tool が回復不能なエラーを返したとき、または人間が承認を拒否したとき。<b>Verify</b> は最も忘れられがちな段階 — 確認せずに成功を報告する agent は「confident-but-wrong」/「hallucinate progress」を引き起こす。</p>
+      <div class="grid2">
+        <div class="card"><h4>正しい検証方法</h4><ul>
+          <li>コーディング agent：各 edit の後に test/linter を実行（PostToolUse hook、決定論的）</li>
+          <li>Retrieval/Q&amp;A：passage の引用を必須にする；「答えがない」eval 質問を用意して abstain をテストする</li>
+          <li>高リスクの agent：別の fresh-context のレビュアーを使う（model が自身の長いトランスクリプトを自己批評すると偏りやすい）</li>
+        </ul></div>
+        <div class="card"><h4>Stopping conditions</h4><ul>
+          <li>最大ターン数 / 最大ツール呼び出し数</li>
+          <li>トークン/コスト予算（model がカウントダウンを「見える」）— <code>max_tokens</code>（1 レスポンスのハード上限、model は知らない）とは別物</li>
+          <li>プログラムによる成功チェック（test pass、schema valid）</li>
+          <li>実時間のタイムアウト</li>
+        </ul></div>
+      </div>
+
+      <h3>Claude Agent SDK が提供するもの</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>機能</th><th>内容</th></tr>
+        <tr><td>Agent loop</td><td>gather-act-verify を自動で回し、API 呼び出しと tool 実行を行う</td></tr>
+        <tr><td>Built-in toolset</td><td>File read/write/edit、bash、glob、grep、web fetch/search</td></tr>
+        <tr><td>Subagents</td><td>独自のスコープ（専用の context/tool/system prompt）を持つ子 agent</td></tr>
+        <tr><td>Hooks</td><td>ライフサイクルイベント（PreToolUse、PostToolUse など）で動く決定論的なコード</td></tr>
+        <tr><td>Session management</td><td>実行をまたいで state を保存・再開</td></tr>
+        <tr><td>MCP integration</td><td>MCP server を tool のソースとして接続</td></tr>
+      </table></div>
+      <p class="lead"><b>Agent SDK</b> = クライアント側（ループはあなたのプロセス内で動き、tool はあなたのインフラで動く）。<b>Managed Agents</b> = サーバー側（Anthropic がループを実行し sandbox をホスト）；あなたは session のイベントストリーム（<code>agent.message</code>、<code>agent.tool_use</code>、<code>session.status_idle/terminated</code>）を受け取る — SSE は再送されないため、堅牢な再接続は「先に履歴を取得してからライブを追う、イベント ID で重複除去」。</p>
+
+      <h3>Multi-agent：いつ妥当か</h3>
+      <p><b>デフォルトは 1 agent。</b>次のいずれかが当てはまるときだけ 2 つ目の agent を追加する：タスクが並列実行できる独立したサブタスクに分解できる；サブタスクごとに異なる tool/権限が必要；サブタスクがメインの context を溢れさせる；サブタスクに偏りのない「クリーンな」context が必要（例：作成者の推論を見ないレビュアー）。</p>
+      <div class="card"><h4>Subagent = 並列化だけでなく context 管理の道具</h4><p style="margin:0">例：8,000 トークン × 5 件のレビューを統合する。全部を 1 つの agent に読み込むと 40,000 トークンで薄まる。5 つの subagent を生成し、それぞれが 8,000 トークンを個別に読み、300 トークンの要約を返す → orchestrator が保持するのは厳選された約 1,500 トークンだけ。</p></div>
+      <p>最も一般的なパターン：<b>orchestrator（hub-and-spoke）</b> — 1 つのリードがタスクを分割し、subagent に割り当て、簡潔な結果（完全なトランスクリプトではない）を統合する。委任は通常<b>1 階層</b>まで — subagent がさらに subagent を生成すると制御しにくくなる。</p>
+      <div class="trap"><b>Error propagation：</b>subagent のエラーは、retry/reassign/escalate できるよう構造化された結果として orchestrator に上げなければならない — サブタスクが黙って失敗する、生の出力で context が溢れる、2 つの subagent が同じリソースを競合して編集する（書き込みを直列化 / 担当範囲を分ける）といった状態にしてはならない。</div>
+
+      <h3>Session management</h3>
+      <p>Messages API 自体は <b>stateless</b>。Agent SDK の session は、数日に及ぶ長いタスクのために ID で保存・再開できる；セッションをまたぐ記憶（好み、学んだ事実）は in-context の履歴に頼らず、専用の memory store に保存すべき。</p>
+    </section>
+
+    <section id="d2">
+      <h2>2. Tool Design &amp; MCP Integration <span class="tag" style="background:var(--amber-bg);color:var(--amber)">18%</span></h2>
+
+      <h3>Tool 設計チェックリスト</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>基準</th><th>理由</th><th>罠</th></tr>
+        <tr><td>明確な、動詞ベースの名前</td><td>正しい tool を選べる</td><td><code>do_stuff</code> → 誤った tool を呼ぶ</td></tr>
+        <tr><td>型付きの JSON Schema</td><td>無効な呼び出しを減らす</td><td>required フィールドの欠落</td></tr>
+        <tr><td>enum で値を制約</td><td>自由記述へのずれを防ぐ</td><td><code>status</code> が任意の文字列</td></tr>
+        <tr><td>狭いスコープ</td><td>blast radius を限定する</td><td>1 つの tool で読み取りも削除もする</td></tr>
+        <tr><td>認可チェック</td><td>データアクセスを保護する</td><td>model の「意図」を信用する</td></tr>
+        <tr><td>構造化されたエラーを返す</td><td>回復を可能にする</td><td>曖昧な 500 エラーを投げる</td></tr>
+        <tr><td><i>いつ</i>呼ぶかを示す description</td><td>正しく呼ばれる率が上がる</td><td>tool が何をするかだけを説明する</td></tr>
+      </table></div>
+
+      <h3>実際の 1 回の tool call の流れ</h3>
+      <div class="seq">
+        <span class="step">Claude が tool_use {name, input} を出力</span><span class="arrow">→</span>
+        <span class="step">コードが schema + 認可を検証</span><span class="arrow">→</span>
+        <span class="step">実行して tool_result を返す</span><span class="arrow">→</span>
+        <span class="step">Claude が結果を読んで続行</span>
+      </div>
+      <p class="lead">Claude は tool を<b>自分では実行しない</b> — model が提案し、あなたの信頼できるコードが実行する。よく問われる 2 点：(1) 1 つのレスポンス内の複数の並列 <code>tool_use</code> は、各 <code>tool_result</code> を含む<b>1 つの user message</b> で返す必要がある（メッセージを分けると Claude に並列呼び出しをやめるよう「教えて」しまう）；(2) tool のエラーは <code>is_error: true</code> で返し、無視してはならない。</p>
+
+      <h3>MCP：3 つの primitive</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>Primitive</th><th>何か</th><th>副作用？</th><th>例</th></tr>
+        <tr><td>Tools</td><td>model が呼び出すアクション</td><td>あり</td><td>行の挿入、メール送信、API 呼び出し</td></tr>
+        <tr><td>Resources</td><td>URI で指定する読み取り専用の context</td><td>なし</td><td>ファイルの内容、DB スキーマ、ログ</td></tr>
+        <tr><td>Prompts</td><td>パラメータ付きの再利用可能なテンプレート</td><td>なし</td><td><code>language</code>、<code>file_path</code> を受け取る <code>code_review</code> prompt</td></tr>
+      </table></div>
+      <div class="trap"><b>最もよくある MCP の罠：</b>resource（state を変えない読み取り専用の context）と tool（state を変えるアクション）の混同。context のために schema/log を取得する → resource；「何かをする」→ tool。</div>
+
+      <h3>Transport = 信頼境界の判断</h3>
+      <div class="grid2">
+        <div class="card"><h4>stdio</h4><p style="margin:0">ローカルのサブプロセスで、ユーザーのマシンの権限で動く。境界はローカルマシン — ローカルのファイル/プロセスへのアクセスに使う。</p></div>
+        <div class="card"><h4>Streamable HTTP</h4><p style="margin:0">ネットワーク越しのリモートサービス — 攻撃対象領域が大きいため、認証とスコープ制限が必要。</p></div>
+      </div>
+
+      <h3>Least privilege と confused-deputy</h3>
+      <p>読み取りと書き込みを別々に認可される 2 つの tool に分け、1 回の誤った呼び出しが参照から破壊にエスカレートしないようにする。model は（取得したテキストからの prompt injection を受けうる）<b>信頼できない</b>「planner」として扱う — 誰が何をしてよいかのルールを適用するのは prompt ではなく <b>executor</b>。生のシークレットを context window に入れてはならない（そのまま出力されるのを防ぐ）；MCP の認証情報は model の手の届かない場所（vault/環境変数置換）に保存し、egress で注入する。</p>
+
+      <h3>クイック判断表</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>シナリオ中のヒント</th><th>対応方針</th></tr>
+        <tr><td>1 つの tool で読み取りも書き込みもする</td><td>スコープの狭い 2 つの tool に分ける</td></tr>
+        <tr><td>context のために schema/log を取得する</td><td>tool ではなく MCP resource</td></tr>
+        <tr><td>リモート統合</td><td>認証付きの streamable HTTP 経由の MCP server</td></tr>
+        <tr><td>ローカルのファイル/プロセスへのアクセス</td><td>stdio 経由の MCP server、scoped roots</td></tr>
+        <tr><td>tool が失敗する可能性がある</td><td>構造化されたエラーを返し、回復計画を持つ</td></tr>
+        <tr><td>Claude が誤った tool を選ぶ</td><td>明確な動詞の名前に変更；使い方を示す description を追加</td></tr>
+      </table></div>
+    </section>
+
+    <section id="d3">
+      <h2>3. Claude Code Configuration &amp; Workflows <span class="tag" style="background:var(--green-bg);color:var(--green)">20%</span></h2>
+
+      <h3>設定の各要素</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>要素</th><th>場所</th><th>目的</th></tr>
+        <tr><td>CLAUDE.md</td><td>プロジェクトルート（&amp; ユーザー全体用の <code>~/.claude/CLAUDE.md</code>）</td><td>永続的なプロジェクトの記憶、自動で context に読み込まれる</td></tr>
+        <tr><td>settings.json</td><td><code>.claude/settings.json</code> または <code>~/.claude/</code></td><td>権限、環境変数、hook、model の選択</td></tr>
+        <tr><td>Permissions</td><td>settings.json の <code>permissions</code> ブロック</td><td>tool ごとの allow/ask/deny ルール、例：<code>Bash(git push:*)</code></td></tr>
+        <tr><td>Slash commands</td><td><code>.claude/commands/*.md</code></td><td>再利用可能な prompt のレシピ、<code>/name</code> で呼び出す</td></tr>
+        <tr><td>Subagents</td><td><code>.claude/agents/*.md</code></td><td>専用の tool と system prompt を持つ、範囲の狭い専門家</td></tr>
+        <tr><td>Skills</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>パッケージ化された専門知識、必要時に読み込まれる</td></tr>
+        <tr><td>Hooks</td><td>settings.json の <code>hooks</code></td><td>イベント（PreToolUse、PostToolUse、Stop）で動く決定論的なシェルコマンド</td></tr>
+        <tr><td>MCP servers</td><td><code>.mcp.json</code> / settings</td><td>MCP 経由で外部の tool/data/resource に接続</td></tr>
+      </table></div>
+
+      <h3>CLAUDE.md の階層</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>スコープ</th><th>場所</th><th>用途</th></tr>
+        <tr><td>User（全体）</td><td><code>~/.claude/CLAUDE.md</code></td><td>個人の慣習、全プロジェクト共通</td></tr>
+        <tr><td>Project（チーム）</td><td><code>&lt;repo&gt;/CLAUDE.md</code></td><td>チーム共通のルール、VCS にコミット</td></tr>
+        <tr><td>Subdirectory</td><td><code>&lt;repo&gt;/&lt;subdir&gt;/CLAUDE.md</code></td><td>そのディレクトリ内だけのルール</td></tr>
+      </table></div>
+      <p>サブディレクトリで作業するとき、適用される記憶は user+project+subdirectory の<b>組み合わせ</b>で、競合する場合はより具体的/近いルールが優先される。<code>.claudeignore</code> はパスを context から除外する（git に対する <code>.gitignore</code> と同様）。</p>
+      <div class="grid2">
+        <div class="card"><h4>書くべきもの</h4><ul><li>パッケージマネージャー、test/build コマンド</li><li>命名規則、避けるべきディレクトリ</li><li>安定したアーキテクチャ上の制約</li></ul></div>
+        <div class="card"><h4>書くべきでないもの</h4><ul><li>シークレット/認証情報（環境変数 / secrets manager を使う）</li><li>「この作業のためのメモ」のような一時的なメモ</li><li>肥大化した内容（毎ターン context の予算を消費する）</li></ul></div>
+      </div>
+
+      <h3>Permission と Hook</h3>
+      <p>権限は <b>blast radius</b> に合わせる：読み取り専用の tool → 自由に allow；破壊的なアクション（<code>rm -rf</code>、<code>git push --force</code>、本番デプロイ）→ <b>ask</b> または <b>deny</b>。Hook は model が無視できない決定論的なレイヤーを追加する：PreToolUse はパターンに一致するコマンドをブロック（exit code ≠ 0 → アクションをブロック）；PostToolUse は各 edit の後に linter/test を自動実行。</p>
+
+      <h3>Skills vs CLAUDE.md</h3>
+      <p>Skill = frontmatter（名前 + description = トリガー）付きの SKILL.md + 補助ファイル。低コストの description は常に context にあり、skill 全体はタスクがトリガーに一致したときだけ読み込まれる（<b>progressive disclosure</b>）。タスク固有で必要時に読み込む知識には <b>skill</b> を、常に有効で安定したルールには <b>CLAUDE.md</b> を使う。</p>
+
+      <h3>Headless と CI</h3>
+      <p>CI で <code>claude -p "..."</code> を実行するには：明確な成功基準、制限された権限（sandbox の外で <code>--dangerously-skip-permissions</code> を乱用しない）、自動検証が必要。すべての自動化は、変更が正しいことを証明する具体的な検証ステップで終わるべき。</p>
+
+      <h3>シナリオ ↔ 正しい設定の対応</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>シナリオ</th><th>正しい設定</th></tr>
+        <tr><td>agent が毎回 build コマンドを探し直す</td><td>CLAUDE.md に追加</td></tr>
+        <tr><td>frontend と backend で異なるルールが必要</td><td>サブディレクトリごとの CLAUDE.md</td></tr>
+        <tr><td>agent が頼まれていない <code>git push --force</code> を試みる</td><td>permissions でそのパターンを deny/ask</td></tr>
+        <tr><td>各 edit の後に例外なく test を実行する必要がある</td><td>test を実行する PostToolUse hook</td></tr>
+        <tr><td>複数ステップのリファクタリングを多数の repo で繰り返す</td><td>slash command としてパッケージ化</td></tr>
+        <tr><td>関連するときだけ読み込むべき社内スタイル</td><td>明確なトリガーを持つ skill としてパッケージ化</td></tr>
+        <tr><td>CI が未検証の変更を生成する</td><td>成功基準 + 検証ゲートを追加</td></tr>
+        <tr><td>MCP server が使わない write tool を公開している</td><td>least-privilege の read tool に限定</td></tr>
+      </table></div>
+    </section>
+
+    <section id="d4">
+      <h2>4. Prompt Engineering &amp; Structured Output <span class="tag" style="background:var(--green-bg);color:var(--green)">20%</span></h2>
+
+      <h3>本番の prompt = 契約（6 つの要素）</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>要素</th><th>定めること</th></tr>
+        <tr><td>Role</td><td>Claude がどんな役割を演じるか</td></tr>
+        <tr><td>Task</td><td>達成すべき唯一の成果</td></tr>
+        <tr><td>Context</td><td>作業に使うデータ（XML タグ内）</td></tr>
+        <tr><td>Constraints</td><td>長さ、文体、禁止アクション</td></tr>
+        <tr><td>Output shape</td><td>明確な schema/format</td></tr>
+        <tr><td>Success criteria</td><td>grader がどう採点するか</td></tr>
+      </table></div>
+      <p class="lead">弱い prompt の最も一般的な失敗：曖昧な指示（「いい感じに要約して」）で出力の形とエラー時の挙動が未定義 → 下流で信頼できない。</p>
+
+      <h3>Claude がよく反応する構造</h3>
+      <div class="grid2">
+        <div class="card"><h4>XML デリミタ</h4><p style="margin:0"><code>&lt;document&gt;</code>、<code>&lt;instructions&gt;</code> のようなタグでデータと指示の混同を防ぐ — 取得したコンテンツからの prompt injection 対策。</p></div>
+        <div class="card"><h4>ルールは prompt の終盤に</h4><p style="margin:0">Recency 効果：短いルールは prompt の中ほどより終盤に置いた方が確実に守られる。</p></div>
+      </div>
+      <p>でっち上げを強いるのではなく、model に<b>逃げ道</b>（「わかりません」/ sentinel 値）を与える。context の配置：安定したルールは system prompt に、目の前のタスクは末尾に；リクエストごとに変わる部分は後ろに置き、安定した cache prefix を壊さないようにする（Domain 5 参照）。</p>
+
+      <h3>Few-shot example</h3>
+      <p><b>数より多様性</b> — 多様な 3〜4 例 + 難しいエッジケース 1 つは、似たような 10 例に勝る。<b>検証の代わりにはならない</b> — model は説得力のある文章を書きながら契約に違反しうる；下流のコードはパース後のオブジェクトを必ず検証すること。</p>
+
+      <h3>高度なテクニック — 見合うときに使う</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>テクニック</th><th>使う場面</th></tr>
+        <tr><td>Chain-of-thought / 高い thinking effort</td><td>多段階の推論、数学、複雑な分析</td></tr>
+        <tr><td>Role/persona prompting</td><td>特定の口調/専門性が役立つタスク</td></tr>
+        <tr><td>Prompt chaining</td><td>1 つの巨大な prompt が不安定；段階を分けた方が明確</td></tr>
+        <tr><td>Multi-pass review</td><td>品質が重要で、1 回では不十分</td></tr>
+      </table></div>
+      <div class="trap"><b>罠：</b>タスクが単純なら、明確で構造の良い 1 つの prompt は複雑な chain に勝る — 過剰設計の prompting の選択肢は典型的な誤答。</div>
+
+      <h3>Structured Output はスキーマファースト</h3>
+      <p><b>prompt より先に JSON schema を設計する</b>：必須フィールド、enum、ネストしたオブジェクト、検証失敗時に何が起きるか — そしてその契約を中心に prompt を書く。「読みやすいがパーサーを壊す」失敗を防ぐ。数値/長さ/再帰の制約は、すべてを schema に詰め込まず、パース後の検証コードで強制すべき。</p>
+
+      <h3>プログラムによる強制 vs prompt による指示</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>アプローチ</th><th>信頼性</th></tr>
+        <tr><td>prompt による指示（「JSON で応答してください」）</td><td>最も弱い — まだずれうる</td></tr>
+        <tr><td>Few-shot による形式の誘導</td><td>より良いが、保証はない</td></tr>
+        <tr><td>Structured outputs / strict schema / <code>strict: true</code></td><td>最も強い — 一致が保証される</td></tr>
+        <tr><td>Validate-and-retry（コードでパース + 検証、失敗時に再プロンプト）</td><td>上記すべてを包む安全網</td></tr>
+      </table></div>
+      <p class="lead">N 回のリトライが失敗した後のエラー経路を必ず定義する：安全なデフォルト、人間へのエスカレーション、または型付きのエラー — 未検証の出力を下流に渡してはならない。</p>
+
+      <h3>Eval はエラー経路もカバーすること</h3>
+      <p>最もよくある罠：「happy path」だけを eval する選択肢。本物の eval セットには次が必要：曖昧なリクエスト、tool のエラー/タイムアウト、パースできない JSON、古い/空の retrieval、敵対的な prompt。</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>出力の種類</th><th>採点方法</th></tr>
+        <tr><td>正確な値（分類、フィールド）</td><td>完全一致 / プログラムによるアサーション</td></tr>
+        <tr><td>構造化オブジェクト</td><td>schema 検証 + フィールドごとのチェック</td></tr>
+        <tr><td>自由記述の文章</td><td>ルーブリック、多くは新しい context での LLM-as-judge</td></tr>
+        <tr><td>ソースへの忠実性</td><td>引用のチェック；abstain を確認する「答えがない」質問</td></tr>
+      </table></div>
+      <p>eval を<b>regression gate</b> として運用する：バージョン管理し、品質に影響するあらゆる変更（model のアップグレード、prompt の修正、tool/MCP の追加、retrieval の変更）の前後で実行する。スコアが下がったら → ユーザーに届く前にブロック/フラグ付け。リトライを追加するだけ、または出力を手で読むことより、regression eval を優先する。</p>
+    </section>
+
+    <section id="d5">
+      <h2>5. Context Management &amp; Reliability <span class="tag" style="background:var(--accent-bg);color:var(--accent)">15%</span></h2>
+
+      <h3>Context は予算</h3>
+      <p>Claude は冒頭付近（system prompt）と末尾付近（直近のターン）の指示をより重視する — 永続的なルールは system prompt に、目の前のタスクは末尾に置く。変わりやすい事実（価格、在庫、ポリシー）→ リクエスト時に取得し、引用とともに grounding する。静的な prompt に焼き込まない。</p>
+
+      <h3>Prompt Caching — 仕組みと罠</h3>
+      <p>Cache key = <code>cache_control</code> のブレークポイントまでの prefix の<b>正確な</b>バイト列で、tools → system → messages の順にレンダリングされる。prefix のどこか 1 バイトでも変われば → それ以降すべてのキャッシュが失われる。</p>
+      <div class="grid2">
+        <div class="card"><h4>キャッシュを生かし続ける</h4><ul>
+          <li>変わりやすい内容（タイムスタンプ、リクエスト ID）は最後のブレークポイントの<b>後ろ</b>に置く</li>
+          <li>会話の途中で tool リストや model を変えない</li>
+          <li>動作確認：同じ prefix のリクエスト間で cache-read トークン &gt; 0</li>
+        </ul></div>
+        <div class="card"><h4>制限</h4><ul>
+          <li>静的で繰り返される context にしか効かない — リクエストごとに変わる内容には効かない</li>
+          <li>キャッシュの書き込みは通常の読み込みより高い — prefix が十分に再利用される場合のみ見合う</li>
+        </ul></div>
+      </div>
+
+      <h3>Compaction vs Progressive Summarization vs Context Editing</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>テクニック</th><th>内容</th></tr>
+        <tr><td>Compaction（サーバー側）</td><td>上限に近づいたら古いターンを要約する；次のリクエストに compaction block を持ち越す必要がある</td></tr>
+        <tr><td>Progressive summarization</td><td>「進行中の」要約を 1 つ保持し、数ターンごとに更新して、最も古い生のターンを捨てる</td></tr>
+        <tr><td>Context editing / clearing</td><td>関係なくなった古い tool result/thinking block を<b>完全に削除</b>する（要約とは別物）</td></tr>
+      </table></div>
+      <p class="lead">区別：compaction と summarization は<b>凝縮</b>する；context editing は<b>完全に削除</b>する；caching は<b>再利用</b>する。</p>
+
+      <h3>正しい context テクニックの選び方</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>症状</th><th>正しいテクニック</th></tr>
+        <tr><td>呼び出しのたびに長いドキュメント + tool 定義を再送している</td><td>安定した prefix の prompt caching</td></tr>
+        <tr><td>数時間のチャットがウィンドウを超えそう</td><td>Compaction / progressive summarization</td></tr>
+        <tr><td>関係なくなった古い tool 出力で context が散らかっている</td><td>Context editing / clearing</td></tr>
+        <tr><td>焼き込んだ価格が今は間違っている</td><td>リクエスト時の retrieval</td></tr>
+        <tr><td>prompt は安定しているように見えるのにキャッシュヒット率 = 0</td><td>キャッシュを壊す要因（タイムスタンプ、ソートされていない JSON、tool リストの変更）を見つけて取り除く</td></tr>
+      </table></div>
+
+      <h3>Model の選択 = cost-latency-quality、最大化ではない</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>タスクの種類</th><th>選ぶべきもの</th></tr>
+        <tr><td>大量の分類/ルーティング</td><td>高速・安価な model</td></tr>
+        <tr><td>汎用アシスタント、中程度の推論</td><td>バランスの取れた mid-tier model</td></tr>
+        <tr><td>複雑な多段階推論、難しい agentic タスク</td><td>最も強力な model</td></tr>
+        <tr><td>誤答が致命的（規制、医療）</td><td>より強力な model + 検証</td></tr>
+      </table></div>
+      <p>効果的なパターン：<b>難易度によるルーティング</b> — 安い model がよくある簡単なターンを処理し、まれな/難しいターンをより強力な model にエスカレーションする（= Domain 1 の Routing パターンを model 選択に適用）。</p>
+
+      <h3>信頼性のためのコントロール</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>コントロール</th><th>用途</th></tr>
+        <tr><td>指数バックオフ付きリトライ</td><td><b>一時的な</b>エラー（429、5xx）</td></tr>
+        <tr><td>タイムアウト</td><td>レイテンシを制限し、呼び出しがハングしてユーザーを待たせるのを防ぐ</td></tr>
+        <tr><td>フォールバック</td><td>障害時に穏やかに機能を縮退させる</td></tr>
+        <tr><td>Guardrail / classifier</td><td>安全でない/ポリシー違反の出力をブロック</td></tr>
+        <tr><td>Eval / regression set</td><td>期待される挙動を測定し、リグレッションを捕捉</td></tr>
+        <tr><td>Monitoring</td><td>本番の結果を観察し、ループを閉じる</td></tr>
+      </table></div>
+      <div class="trap"><b>よく問われるニュアンス：</b>リトライは一時的なエラー専用。<b>決定論的な</b>エラー（schema の誤り、認証情報の誤り、400 invalid-request）をリトライしてもトークンを浪費するだけ — 原因を直し、リトライしないこと。</div>
+
+      <h3>Grounding vs Guardrail</h3>
+      <p><b>Grounding</b> は忠実性を扱う（回答は情報源に裏付けられているか？）— 信頼できる context を取得し、提供されたドキュメントからのみ回答するよう指示し、「わかりません」を許可する。<b>Guardrail</b> は安全性とポリシーを扱う（その回答は存在してよいか？）— classifier/ルールチェックで、ポリシー違反の応答をユーザーに届く前にブロックする。完全に grounding された回答でもポリシー違反になりうるし、安全な回答でもでっち上げでありうる。試験は単一の「銀の弾丸」より<b>多層的な</b>選択肢（ground + guardrail + validate）を優先する。</p>
+    </section>
+
+    <section id="examday">
+      <h2>6. 試験当日のチートシート</h2>
+
+      <h3>罠のパターン</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>選択肢のパターン</th><th>多くの場合</th><th>理由</th></tr>
+        <tr><td>予測可能なタスクに完全自律の agent</td><td>誤り</td><td>過剰設計；workflow で十分で、安く安全</td></tr>
+        <tr><td>1 つの agent で処理できるタスクに multi-agent</td><td>誤り</td><td>不要な調整コスト、レイテンシ、障害モードが増える</td></tr>
+        <tr><td>読み取りと書き込み / 読み取りと削除を兼ねる tool</td><td>誤り</td><td>least privilege に違反し、confused-deputy を招く</td></tr>
+        <tr><td>400/検証/認証情報のエラーをリトライ</td><td>誤り</td><td>決定論的なエラーで、毎回同じように失敗する</td></tr>
+        <tr><td>「JSON で応答してください」だけで保証とみなす</td><td>誤り</td><td>prompt による指示にすぎない — プログラムによる強制がない</td></tr>
+        <tr><td>happy path/きれいなデモでだけ eval を実行</td><td>誤り</td><td>本番の実際の障害モードを見落とす</td></tr>
+        <tr><td>常に最も強力/高価な model を使う</td><td>誤り</td><td>タスクに不要な能力に費用を払う</td></tr>
+        <tr><td>system prompt の先頭にタイムスタンプ/リクエスト ID を入れる</td><td>誤り</td><td>毎回 cache prefix を壊す</td></tr>
+        <tr><td>「免責事項を 1 つ追加」や「Claude に注意するよう言う」</td><td>誤り</td><td>言い聞かせ ≠ プロセス制御 / プログラムによる強制</td></tr>
+        <tr><td>Grounding + guardrail + validate をリスクに比例して組み合わせる</td><td>正しい</td><td>多層的で、障害モードごとに適切な種類の制御</td></tr>
+      </table></div>
+
+      <h3>長いシナリオを読むコツ</h3>
+      <div class="grid2">
+        <div class="card"><ul>
+          <li>先に設問（要求）を読み、それからシナリオの背景を読む</li>
+          <li>探すもの：量（volume）、latency/cost の制約、間違えたときのコスト、機密データ</li>
+        </ul></div>
+        <div class="card"><ul>
+          <li>問題文にない前提を付け加えない</li>
+          <li>示された制約を<b>すべて</b>満たす選択肢を選び、一部だけ正しい選択肢は選ばない</li>
+        </ul></div>
+      </div>
+
+      <h3>試験でよく出る用語</h3>
+      <div class="kw">
+        <div><b>most effective / best</b>最も強力なものではなく、示された制約にバランスよく合うトレードオフ</div>
+        <div><b>least privilege</b>作業を完了できる最も狭い tool/権限</div>
+        <div><b>stopping condition</b>最大ターン/予算/成功チェック/タイムアウト — すべての agent に必須</div>
+        <div><b>blast radius</b>アクションが誤った/権限を乱用した場合の被害の大きさ</div>
+        <div><b>confused-deputy</b>model がだまされ、保持している認証情報/広い権限を誤用すること</div>
+        <div><b>grounding</b>提供された情報源に基づいて回答し、hallucination を防ぐ</div>
+        <div><b>guardrail</b>ポリシー違反/安全でない出力をブロックする層、grounding とは別物</div>
+        <div><b>regression gate</b>品質低下を防ぐため、変更の前後に実行する eval</div>
+        <div><b>schema-first</b>先に JSON schema を設計し、その契約に沿って prompt を書く</div>
+        <div><b>transient error</b>一時的なエラー（429/5xx）— リトライする価値あり、決定論的エラーとは別</div>
+        <div><b>cache prefix</b>キャッシュヒットにはバイト単位で同一である必要あり；1 バイト変われば失われる</div>
+        <div><b>orchestrator-workers</b>サブタスクを実行時に発見する、routing（1 本の固定経路）とは別</div>
+      </div>
+
+      <h3>答えを確定する前の 3 つの質問</h3>
+      <div class="card"><ul>
+        <li>その選択肢は、「一般的に最も強力な解決策」ではなく、シナリオの<b>具体的な</b>制約（volume、latency、cost、risk）に合っているか？</li>
+        <li>リスクは<b>決定論的なプロセス/コード</b>（schema、hook、eval gate）で制御されているか、それとも Claude への言い聞かせだけか？</li>
+        <li>複雑さ（agent、multi-agent、高度なテクニック）はタスクに本当に<b>見合っている</b>か、もっとシンプルな方法で十分ではないか？</li>
+      </ul></div>
+    </section>
+
+    <footer class="page-footer">
+      個人の学習用資料です。試験の公開アウトラインをもとに独自に編集したもので、試験実施団体とは関係がなく、承認も受けていません。資格・試験名は学習内容を説明するためにのみ使用しており、スポンサーや承認を意味するものではありません。<br>
+      本内容は独自にまとめたもので、実際の試験問題・再現問題・スポンサー提供の資料ではありません。範囲、形式、難易度は実際の試験と異なる場合があります。受験料や受験資格は公式の実施団体で必ず確認してください。<br>
+      原典（ベトナム語）：khanghd/cert-practice-exam の CCAR-F Cheat Sheet を日本語に翻訳
+    </footer>
+  </main>
+</div>
+</body>
+</html>
