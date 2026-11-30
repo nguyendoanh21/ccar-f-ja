@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Exam · CCAR-F</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<meta name="description" content="Đề mock CCAR-F 60 câu theo 6 scenario, đề mở rộng 163 câu, hoặc đề ngẫu nhiên cân trọng số 5 domain — đếm giờ 120 phút, chấm điểm theo thang 1000.">
+
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<link rel="stylesheet" href="quiz.css">
+<script>try{var s=localStorage.getItem("ccarf_theme");document.documentElement.dataset.theme=(s==="light"||s==="dark")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body>
+<div id="siteNav"></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Full Exam</h1>
+      <div class="sub">Chọn 1 trong 3 đề, đếm giờ hoặc không, chấm điểm theo thang 1000.</div>
+    </div>
+    <div class="stats" id="statsBar" style="display:none">
+      <div class="stat"><b id="sDone">0</b><span>Đã làm</span></div>
+      <div class="stat" id="sFlagStat"><b id="sFlag">0</b><span>Đã đánh dấu</span></div>
+    </div>
+  </header>
+
+  <div id="root"></div>
+
+  <footer class="page-footer">
+    Tài liệu luyện tập cá nhân — không phải đề thi chính thức. Câu bỏ trống tính là sai.
+  </footer>
+</div>
+
+<script src="question-data.js"></script>
+<script src="explanations-data.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+<script>
+CCARF_NAV.render("exam");
+
+(function () {
+  var Q = window.QUESTION_DATA.map(function (q) { return Object.assign({}, q, window.EXPLANATIONS_DATA[q.id]); });
+  var MOCK = Q.filter(function (q) { return q.id.indexOf("mock-") === 0; });
+  var POOL = Q.filter(function (q) { return q.id.indexOf("pool-") === 0; });
+  var root = document.getElementById("root");
+  var statsBar = document.getElementById("statsBar");
+
+  function weightedRandomExam(size) {
+    var byDomain = {};
+    CCARF.DOMAINS.forEach(function (d) { byDomain[d.code] = CCARF.shuffle(Q.filter(function (q) { return q.domain === d.code; })); });
+    var totalWeight = CCARF.DOMAINS.reduce(function (s, d) { return s + d.weight; }, 0);
+    var picks = [];
+    CCARF.DOMAINS.forEach(function (d) {
+      var n = Math.round(d.weight / totalWeight * size);
+      picks = picks.concat(byDomain[d.code].slice(0, n));
+    });
+    if (picks.length < size) {
+      var used = {}; picks.forEach(function (q) { used[q.id] = true; });
+      var rest = CCARF.shuffle(Q.filter(function (q) { return !used[q.id]; }));
+      picks = picks.concat(rest.slice(0, size - picks.length));
+    }
+    return CCARF.shuffle(picks.slice(0, size));
+  }
+
+  var SETS = [
+    { title: "Đề mock chính thức mô phỏng", desc: "60 câu theo 6 scenario official blueprint, định dạng sát đề thi thật.", no: "01",
+      build: function () { return MOCK.slice(); } },
+    { title: "Toàn bộ ngân hàng mở rộng", desc: POOL.length + " câu cộng đồng đã gộp/khử trùng lặp, trộn ngẫu nhiên — khuyên dùng Review mode.", no: "02",
+      build: function () { return CCARF.shuffle(POOL); } },
+    { title: "Đề ngẫu nhiên cân trọng số 5 domain", desc: "60 câu random từ toàn bộ ngân hàng, tỉ lệ domain bám blueprint CCAR-F.", no: "?",
+      build: function () { return weightedRandomExam(60); } }
+  ];
+
+  var state = { setIdx: 0, mode: "exam", phase: "pick" };
+  var session = null;
+
+  function fmtTime(s) { s = Math.max(0, s); var m = Math.floor(s / 60), ss = s % 60; return (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss; }
+
+  function renderPick() {
+    statsBar.style.display = "none";
+    var setBtns = SETS.map(function (x, i) {
+      var on = i === state.setIdx;
+      return '<button type="button" class="pick-btn" data-i="' + i + '" aria-pressed="' + on + '" style="flex-direction:row;align-items:center;gap:14px">' +
+        '<span style="flex:none;width:40px;height:40px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)">' + x.no + '</span>' +
+        '<span style="flex:1"><span class="pick-btn__name" style="display:block">' + x.title + '</span><span class="pick-btn__vi">' + x.desc + '</span></span></button>';
+    }).join("");
+
+    var modes = [
+      { id: "exam", label: "Exam mode", desc: "Đếm giờ 120 phút, chỉ xem đáp án sau khi nộp bài." },
+      { id: "review", label: "Review mode", desc: "Không giới hạn thời gian, xem giải thích sau mỗi câu." }
+    ].map(function (m) {
+      var on = m.id === state.mode;
+      return '<button type="button" class="mode-option" data-m="' + m.id + '" aria-pressed="' + on + '">' +
+        '<span class="mode-option__title">' + m.label + '</span><span class="mode-option__desc">' + m.desc + '</span></button>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="pickwrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">' +
+        '<div class="picker-grid" style="flex:1.6 1 480px;min-width:0" role="group" aria-label="Chọn đề">' + setBtns + '</div>' +
+        '<aside class="card" style="flex:1 1 300px;min-width:0">' +
+          '<h2 style="margin:0 0 14px;font-size:18px">Cấu hình bài thi</h2>' +
+          '<div style="font-weight:600;font-size:14px;margin-bottom:8px">Chế độ thi</div>' +
+          '<div class="mode-option-row stack" id="modeRow" style="margin-bottom:16px">' + modes + '</div>' +
+          '<div class="note-box" style="margin-bottom:16px">' +
+            '· Không thể tạm dừng khi đang ở Exam mode.<br>' +
+            '· Câu bỏ trống được tính là sai — không trừ điểm khi đoán.<br>' +
+            '· Kết quả hiển thị điểm theo thang 1000 và tỉ lệ đúng từng domain.' +
+          '</div>' +
+          '<button type="button" class="btn primary" id="btnStart" style="width:100%">Bắt đầu thi · ' + SETS[state.setIdx].title + '</button>' +
+        '</aside>' +
+      '</div>';
+
+    root.querySelectorAll(".picker-grid .pick-btn").forEach(function (b) { b.onclick = function () { state.setIdx = +b.dataset.i; renderPick(); }; });
+    root.querySelectorAll("#modeRow .mode-option").forEach(function (b) { b.onclick = function () { state.mode = b.dataset.m; renderPick(); }; });
+    document.getElementById("btnStart").onclick = startExam;
+  }
+
+  function startExam() {
+    session = {
+      queue: SETS[state.setIdx].build(), pos: 0, done: {}, sel: {}, flags: new Set(),
+      timeLeft: state.mode === "exam" ? 120 * 60 : 0, timerInt: null, submitted: false
+    };
+    state.phase = "play";
+    if (state.mode === "exam") {
+      session.timerInt = setInterval(function () {
+        session.timeLeft--;
+        var t = document.getElementById("examTimer");
+        if (t) { t.textContent = fmtTime(session.timeLeft); if (session.timeLeft <= 300) t.classList.add("low"); }
+        if (session.timeLeft <= 0) { clearInterval(session.timerInt); submitExam(); }
+      }, 1000);
+    }
+    statsBar.style.display = "";
+    document.getElementById("sFlagStat").style.display = "";
+    renderPlay();
+  }
+
+  function updateStats() {
+    document.getElementById("sDone").textContent = Object.keys(session.sel).filter(function (id) { return CCARF.selComplete(findQ(id), session.sel[id]); }).length + "/" + session.queue.length;
+    document.getElementById("sFlag").textContent = session.flags.size;
+  }
+  function findQ(id) { return session.queue.find(function (q) { return String(q.id) === String(id); }); }
+
+  function renderPlay() {
+    updateStats();
+    var q = session.queue[session.pos];
+    var sel = session.sel[q.id] || (session.sel[q.id] = CCARF.newSel());
+    var reviewAnswered = state.mode === "review" && (q.id in session.done);
+
+    var ans = CCARF.renderAnswerHtml(q, sel, reviewAnswered);
+    var canCheck = CCARF.selComplete(q, sel);
+
+    var after = "";
+    if (reviewAnswered) {
+      var ok = session.done[q.id];
+      after += '<div class="verdict ' + (ok ? "ok" : "bad") + '">' + (ok ? "Chính xác!" : "Chưa đúng.") + '</div>';
+      after += CCARF.section("s-analysis", "Phân tích đề", q.analysis, true);
+      after += CCARF.section("s-answer", "Đáp án đúng", q.answer, true);
+      after += CCARF.section("s-wrong", "Vì sao các đáp án khác sai", q.wrong, true);
+      after += CCARF.section("s-tip", "Mẹo thi", q.tip, true);
+    }
+
+    var grid = session.queue.map(function (qq, i) {
+      var cls = "cell";
+      var answered = state.mode === "review" ? (qq.id in session.done) : CCARF.selComplete(qq, session.sel[qq.id]);
+      if (answered) cls += state.mode === "review" ? (session.done[qq.id] ? " ok" : " bad") : " answered";
+      if (session.flags.has(qq.id)) cls += " flag";
+      if (i === session.pos) cls += " cur";
+      return '<button type="button" class="' + cls + '" data-i="' + i + '" title="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="layout">' +
+        '<aside class="side"><h2>Danh sách câu hỏi</h2><div class="grid">' + grid + '</div>' +
+          '<div class="legend"><span class="l-flag">Flag</span><span class="l-answered">Đã trả lời</span><span>Chưa làm</span></div>' +
+        '</aside>' +
+        '<main>' +
+          '<div class="card ' + (reviewAnswered ? "locked" : "") + '">' +
+            '<div class="qhead"><span class="qnum">Câu ' + (session.pos + 1) + ' / ' + session.queue.length + '</span>' +
+            '<span class="chip">' + q.domain + '</span><span class="chip multi">' + (q.origin || "") + ' · ' + (state.mode === "exam" ? '<span class="timer" id="examTimer">' + fmtTime(session.timeLeft) + '</span>' : "Review") + '</span>' +
+            '<button type="button" class="flagbtn ' + (session.flags.has(q.id) ? "on" : "") + '" id="btnFlag">' + (session.flags.has(q.id) ? "★ Đã đánh dấu" : "☆ Đánh dấu") + '</button></div>' +
+            CCARF.renderScenarioBanner(q) +
+            '<div class="stem"><p>' + q.stem + '</p></div>' +
+            '<div id="answerArea">' + ans.body + '</div>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn" id="btnPrev" ' + (session.pos <= 0 ? "disabled" : "") + '>← Câu trước</button>' +
+              (state.mode === "review" && (q.id in session.done) ? '<button type="button" class="btn ghost" id="btnRetry">Làm lại câu này</button>' : "") +
+              '<span class="spacer"></span>' +
+              (state.mode === "review" && !(q.id in session.done) ? '<button type="button" class="btn primary" id="btnCheck" ' + (canCheck ? "" : "disabled") + '>Kiểm tra</button>' : "") +
+              '<button type="button" class="btn" id="btnNext" ' + (session.pos >= session.queue.length - 1 ? "disabled" : "") + '>Câu sau →</button>' +
+            '</div>' +
+            after +
+            '<div style="margin-top:16px;text-align:right"><button type="button" class="btn primary" id="btnSubmit">Nộp bài</button></div>' +
+          '</div>' +
+        '</main>' +
+      '</div>';
+
+    var answerArea = document.getElementById("answerArea");
+    CCARF.bindAnswerEvents(answerArea, q, sel, reviewAnswered, function () { renderPlay(); });
+
+    root.querySelectorAll(".grid .cell").forEach(function (b) { b.onclick = function () { session.pos = +b.dataset.i; renderPlay(); }; });
+    document.getElementById("btnFlag").onclick = function () { session.flags.has(q.id) ? session.flags.delete(q.id) : session.flags.add(q.id); renderPlay(); };
+    document.getElementById("btnPrev").onclick = function () { session.pos = Math.max(0, session.pos - 1); renderPlay(); };
+    document.getElementById("btnNext").onclick = function () { session.pos = Math.min(session.queue.length - 1, session.pos + 1); renderPlay(); };
+    document.getElementById("btnSubmit").onclick = function () { if (confirm("Nộp bài thi? Không thể chỉnh sửa sau khi nộp.")) submitExam(); };
+    if (document.getElementById("btnCheck")) document.getElementById("btnCheck").onclick = function () {
+      if (!CCARF.selComplete(q, sel)) return;
+      session.done[q.id] = CCARF.isCorrect(q, sel);
+      renderPlay();
+    };
+    if (document.getElementById("btnRetry")) document.getElementById("btnRetry").onclick = function () {
+      delete session.done[q.id]; renderPlay();
+    };
+  }
+
+  function submitExam() {
+    if (session.timerInt) clearInterval(session.timerInt);
+    session.submitted = true;
+    var correct = 0;
+    var byDomainStat = {};
+    CCARF.DOMAINS.forEach(function (d) { byDomainStat[d.code] = { total: 0, correct: 0 }; });
+    session.queue.forEach(function (q) {
+      var sel = session.sel[q.id];
+      var ok = sel && CCARF.selComplete(q, sel) && CCARF.isCorrect(q, sel);
+      if (ok) correct++;
+      byDomainStat[q.domain].total++;
+      if (ok) byDomainStat[q.domain].correct++;
+    });
+    var score = CCARF.scoreTo1000(correct, session.queue.length);
+    try {
+      var hist = JSON.parse(localStorage.getItem("ccarf_history") || "[]");
+      hist.push({ at: Date.now(), label: "Full Exam · " + SETS[state.setIdx].title, correct: correct, total: session.queue.length, score: score });
+      localStorage.setItem("ccarf_history", JSON.stringify(hist.slice(-50)));
+    } catch (e) {}
+    renderResult(correct, score, byDomainStat);
+  }
+
+  function renderResult(correct, score, byDomainStat) {
+    statsBar.style.display = "none";
+    var pass = score >= 720;
+    var rows = CCARF.DOMAINS.map(function (d) {
+      var st = byDomainStat[d.code];
+      var pct = st.total ? Math.round(st.correct / st.total * 100) : 0;
+      return '<tr><td>' + d.code + ' · ' + d.name + '</td><td class="n">' + st.correct + '/' + st.total + '</td><td class="n">' + pct + '%</td>' +
+        '<td><div class="bar"><i style="width:' + pct + '%"></i></div></td></tr>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="card summary">' +
+        '<h2>Kết quả Full Exam</h2>' +
+        '<p style="font-size:30px;font-weight:700;margin:4px 0">' + score + ' / 1000</p>' +
+        '<p>Đúng <b>' + correct + '</b> / ' + session.queue.length + ' câu.</p>' +
+        '<div class="verdict ' + (pass ? "ok" : "bad") + '" style="display:inline-block">' + (pass ? "Đạt (≥ 720)" : "Chưa đạt (cần ≥ 720)") + '</div>' +
+        '<table style="margin-top:18px"><thead><tr><th>Domain</th><th class="n">Đúng</th><th class="n">%</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p style="margin-top:18px"><button type="button" class="btn primary" id="btnRedo">Làm đề khác</button></p>' +
+      '</div>';
+    document.getElementById("btnRedo").onclick = function () { state.phase = "pick"; renderPick(); };
+  }
+
+  renderPick();
+})();
+</script>
+</body>
+</html>

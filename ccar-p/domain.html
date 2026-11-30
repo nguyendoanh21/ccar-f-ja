@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện theo Domain · CCAR-P</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<meta name="description" content="Luyện CCAR-P theo từng domain (D1-D7): chọn domain, số câu, chế độ Practice/Timed, xem giải thích chi tiết.">
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<link rel="stylesheet" href="quiz.css">
+<style>
+.pickwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.pickwrap .picker-grid{flex:1 1 300px;min-width:0}
+.pickwrap .config-panel{flex:1.6 1 480px;min-width:0}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ccarp_theme")==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body>
+<div id="siteNav"></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Luyện theo Domain</h1>
+      <div class="sub">Chọn 1 trong 7 domain CCAR-P, đặt số câu và chế độ, rồi bắt đầu.</div>
+    </div>
+    <div class="stats" id="statsBar" style="display:none">
+      <div class="stat"><b id="sDone">0</b><span>Đã làm</span></div>
+      <div class="stat ok"><b id="sOk">0</b><span>Đúng</span></div>
+      <div class="stat bad"><b id="sBad">0</b><span>Sai</span></div>
+      <div class="stat"><b id="sPct">–</b><span>Tỷ lệ đúng</span></div>
+    </div>
+  </header>
+
+  <div id="root"></div>
+
+  <footer class="page-footer">
+    Tài liệu luyện tập cá nhân — không phải tài liệu chính thức của Anthropic. Gán domain là tự phân loại, không phải blueprint chính thức.
+  </footer>
+</div>
+
+<script src="question-data.js"></script>
+<script src="explanations-data.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+<script>
+CCARP_NAV.render("domain");
+
+(function () {
+  var Q = window.QUESTION_DATA.map(function (q) { return Object.assign({}, q, window.EXPLANATIONS_DATA[q.id]); });
+  var byDomain = {};
+  CCARP.DOMAINS.forEach(function (d) { byDomain[d.code] = Q.filter(function (q) { return q.domain === d.code; }); });
+
+  var root = document.getElementById("root");
+  var statsBar = document.getElementById("statsBar");
+  var state = { domainIdx: 0, count: 20, mode: "practice", phase: "pick" };
+  var session = null; // { queue, pos, done:{}, sel:{}, flags:Set, timeLeft, timerInt }
+
+  function countOptions(code) {
+    var n = byDomain[code].length;
+    var opts = [10, 20, 30].filter(function (c) { return c < n; });
+    opts.push(n);
+    return Array.from(new Set(opts)).sort(function (a, b) { return a - b; });
+  }
+
+  function renderPick() {
+    statsBar.style.display = "none";
+    var d = CCARP.DOMAINS[state.domainIdx];
+    var opts = countOptions(d.code);
+    if (opts.indexOf(state.count) < 0) state.count = opts[opts.length - 1];
+
+    var domainBtns = CCARP.DOMAINS.map(function (dm, i) {
+      var on = i === state.domainIdx;
+      return '<button type="button" class="pick-btn" data-i="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="pick-btn__top"><span class="pick-btn__code">' + dm.code + '</span><span class="pick-btn__meta">' + dm.weight + '% · ' + byDomain[dm.code].length + ' câu</span></span>' +
+        '<span class="pick-btn__name">' + dm.name + '</span><span class="pick-btn__vi">' + dm.vi + '</span></button>';
+    }).join("");
+
+    var countBtns = opts.map(function (n) {
+      var on = n === state.count;
+      var label = n === byDomain[d.code].length ? "Tất cả (" + n + ")" : n + " câu";
+      return '<button type="button" class="chip-btn" data-n="' + n + '" aria-pressed="' + on + '">' + label + '</button>';
+    }).join("");
+
+    var modes = [
+      { id: "practice", label: "Practice mode", desc: "Xem đáp án và giải thích ngay sau mỗi câu." },
+      { id: "timed", label: "Timed mode", desc: "Đếm giờ ~2 phút/câu, chỉ xem đáp án khi nộp bài." }
+    ].map(function (m) {
+      var on = m.id === state.mode;
+      return '<button type="button" class="mode-option" data-m="' + m.id + '" aria-pressed="' + on + '">' +
+        '<span class="mode-option__title">' + m.label + '</span><span class="mode-option__desc">' + m.desc + '</span></button>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="pickwrap">' +
+        '<div class="picker-grid" role="group" aria-label="Chọn domain">' + domainBtns + '</div>' +
+        '<div class="config-panel card">' +
+          '<div style="margin-bottom:16px"><span style="font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em">' + d.code + ' · ' + d.weight + '%</span>' +
+          '<h2 style="margin:4px 0 6px;font-size:21px">' + d.name + '</h2>' +
+          '<p style="margin:0;color:var(--muted);font-size:14px;line-height:1.6">' + d.desc + '</p></div>' +
+          '<div style="margin-bottom:16px"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Số câu</div><div class="chip-row" id="countRow">' + countBtns + '</div></div>' +
+          '<div style="margin-bottom:18px"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Chế độ</div><div class="mode-option-row" id="modeRow">' + modes + '</div></div>' +
+          '<button type="button" class="btn primary" id="btnStart">Bắt đầu luyện · ' + state.count + ' câu</button>' +
+        '</div>' +
+      '</div>';
+
+    root.querySelectorAll(".picker-grid .pick-btn").forEach(function (b) {
+      b.onclick = function () { state.domainIdx = +b.dataset.i; renderPick(); };
+    });
+    root.querySelectorAll("#countRow .chip-btn").forEach(function (b) {
+      b.onclick = function () { state.count = +b.dataset.n; renderPick(); };
+    });
+    root.querySelectorAll("#modeRow .mode-option").forEach(function (b) {
+      b.onclick = function () { state.mode = b.dataset.m; renderPick(); };
+    });
+    document.getElementById("btnStart").onclick = startSession;
+  }
+
+  function startSession() {
+    var d = CCARP.DOMAINS[state.domainIdx];
+    session = {
+      queue: CCARP.pickRandom(byDomain[d.code], state.count),
+      pos: 0, done: {}, sel: {}, flags: new Set(),
+      timeLeft: state.mode === "timed" ? state.count * 120 : 0, timerInt: null
+    };
+    state.phase = "play";
+    if (state.mode === "timed") {
+      session.timerInt = setInterval(function () {
+        session.timeLeft--;
+        var t = document.getElementById("domTimer");
+        if (t) { t.textContent = fmtTime(session.timeLeft); if (session.timeLeft <= 60) t.classList.add("low"); }
+        if (session.timeLeft <= 0) { clearInterval(session.timerInt); finishSession(); }
+      }, 1000);
+    }
+    statsBar.style.display = "";
+    renderPlay();
+  }
+
+  function fmtTime(s) { s = Math.max(0, s); var m = Math.floor(s / 60), ss = s % 60; return (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss; }
+
+  function updateStats() {
+    var vals = Object.values(session.done);
+    var ok = vals.filter(Boolean).length, bad = vals.length - ok;
+    document.getElementById("sDone").textContent = vals.length + "/" + session.queue.length;
+    document.getElementById("sOk").textContent = ok;
+    document.getElementById("sBad").textContent = bad;
+    document.getElementById("sPct").textContent = vals.length ? Math.round(ok * 100 / vals.length) + "%" : "–";
+  }
+
+  function renderPlay() {
+    updateStats();
+    var q = session.queue[session.pos];
+    var answered = q.id in session.done;
+    var sel = session.sel[q.id] || (session.sel[q.id] = CCARP.newSel(q));
+    var showVerdict = answered && (state.mode === "practice");
+
+    var grid = session.queue.map(function (qq, i) {
+      var cls = "cell";
+      if (qq.id in session.done) cls += session.done[qq.id] ? " ok" : " bad";
+      if (session.flags.has(qq.id)) cls += " flag";
+      if (i === session.pos) cls += " cur";
+      return '<button type="button" class="' + cls + '" data-i="' + i + '" title="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join("");
+
+    var ans = CCARP.renderAnswerHtml(q, sel, showVerdict);
+    var canCheck = CCARP.selComplete(q, sel);
+
+    var after = "";
+    if (showVerdict) {
+      var ok = session.done[q.id];
+      after += '<div class="verdict ' + (ok ? "ok" : "bad") + '">' + (ok ? "Chính xác!" : "Chưa đúng. Xem phần đánh dấu và giải thích bên dưới.") + '</div>';
+      var answerLabel = q.kind === "yesno" ? "Đáp án đúng (Yes/No từng dòng)" : q.kind === "match" ? "Đáp án đúng (ghép nhóm)" : "Đáp án đúng";
+      var wrongLabel = q.kind === "yesno" ? "Giải thích từng phát biểu" : q.kind === "match" ? "Giải thích từng dòng" : "Vì sao các đáp án khác sai";
+      after += CCARP.section("s-analysis", "Phân tích đề", q.analysis, true);
+      after += CCARP.section("s-answer", answerLabel, q.answer, true);
+      after += CCARP.section("s-wrong", wrongLabel, q.wrong, true);
+      after += CCARP.section("s-tip", "Mẹo thi", q.tip, true);
+    } else if (answered && state.mode === "timed") {
+      after += '<div class="verdict" style="background:var(--surface-2);color:var(--muted)">Đã ghi nhận câu trả lời — xem kết quả chi tiết sau khi nộp bài.</div>';
+    }
+
+    root.innerHTML =
+      '<div class="layout">' +
+        '<aside class="side"><h2>' + CCARP.DOMAIN_BY_CODE[q.domain].code + ' · Danh sách câu</h2><div class="grid">' + grid + '</div>' +
+          '<div class="legend"><span class="l-ok">Đúng</span><span class="l-bad">Sai</span><span>Chưa làm</span><span class="l-flag">Đánh dấu</span></div>' +
+          '<div style="margin-top:14px"><button type="button" class="btn ghost" id="btnStop" style="width:100%">← Chọn domain khác</button></div>' +
+          '<div style="margin-top:8px"><button type="button" class="btn ghost" id="btnRestart" style="width:100%">↻ Làm lại domain này</button></div>' +
+        '</aside>' +
+        '<main>' +
+          '<div class="card ' + (showVerdict ? "locked" : "") + '">' +
+            '<div class="qhead"><span class="qnum">Câu ' + (session.pos + 1) + ' / ' + session.queue.length + '</span>' +
+            '<span class="chip">' + q.domain + '</span><span class="chip multi">' + CCARP.KIND_LABEL[q.kind] + (state.mode === "timed" ? ' · <span class="timer" id="domTimer">' + fmtTime(session.timeLeft) + '</span>' : "") + '</span>' +
+            '<button type="button" class="flagbtn ' + (session.flags.has(q.id) ? "on" : "") + '" id="btnFlag">' + (session.flags.has(q.id) ? "★ Đã đánh dấu" : "☆ Đánh dấu") + '</button></div>' +
+            '<div class="stem">' + q.stem + '</div>' +
+            '<div id="answerArea">' + ans.body + '</div>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn" id="btnPrev" ' + (session.pos <= 0 ? "disabled" : "") + '>← Câu trước</button>' +
+              (answered ? '<button type="button" class="btn ghost" id="btnRetry">Làm lại câu này</button>' : "") +
+              '<span class="spacer"></span>' +
+              (!answered ? '<button type="button" class="btn primary" id="btnCheck" ' + (canCheck ? "" : "disabled") + '>Kiểm tra</button>' : "") +
+              '<button type="button" class="btn ' + (answered ? "primary" : "") + '" id="btnNext">' + (session.pos >= session.queue.length - 1 ? "Xem kết quả" : "Câu sau →") + '</button>' +
+            '</div>' +
+            after +
+          '</div>' +
+        '</main>' +
+      '</div>';
+
+    var answerArea = document.getElementById("answerArea");
+    CCARP.bindAnswerEvents(answerArea, q, sel, showVerdict, function () { renderPlay(); });
+
+    root.querySelectorAll(".grid .cell").forEach(function (b) { b.onclick = function () { session.pos = +b.dataset.i; renderPlay(); }; });
+    document.getElementById("btnStop").onclick = function () { if (session.timerInt) clearInterval(session.timerInt); state.phase = "pick"; renderPick(); };
+    document.getElementById("btnRestart").onclick = function () {
+      if (!confirm("Làm lại từ đầu domain này? Tiến trình hiện tại sẽ bị xóa.")) return;
+      if (session.timerInt) clearInterval(session.timerInt);
+      startSession();
+    };
+    document.getElementById("btnFlag").onclick = function () { session.flags.has(q.id) ? session.flags.delete(q.id) : session.flags.add(q.id); renderPlay(); };
+    document.getElementById("btnPrev").onclick = function () { session.pos = Math.max(0, session.pos - 1); renderPlay(); };
+    document.getElementById("btnNext").onclick = function () {
+      if (session.pos >= session.queue.length - 1) finishSession();
+      else { session.pos++; renderPlay(); }
+    };
+    if (document.getElementById("btnCheck")) document.getElementById("btnCheck").onclick = function () {
+      if (!CCARP.selComplete(q, sel)) return;
+      session.done[q.id] = CCARP.isCorrect(q, sel);
+      renderPlay();
+    };
+    if (document.getElementById("btnRetry")) document.getElementById("btnRetry").onclick = function () {
+      delete session.done[q.id]; delete session.sel[q.id]; renderPlay();
+    };
+  }
+
+  function finishSession() {
+    if (session.timerInt) clearInterval(session.timerInt);
+    var vals = Object.values(session.done);
+    var ok = vals.filter(Boolean).length;
+    var total = session.queue.length;
+    try {
+      var hist = JSON.parse(localStorage.getItem("ccarp_history") || "[]");
+      hist.push({ at: Date.now(), label: "Luyện " + CCARP.DOMAINS[state.domainIdx].code + " · " + total + " câu (" + state.mode + ")", correct: ok, total: total });
+      localStorage.setItem("ccarp_history", JSON.stringify(hist.slice(-50)));
+    } catch (e) {}
+    statsBar.style.display = "none";
+    state.phase = "pick";
+    renderPick();
+    var msg = document.createElement("div");
+    msg.className = "verdict " + (total && ok / total >= 0.72 ? "ok" : "bad");
+    msg.style.cssText = "margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px";
+    msg.innerHTML = '<span>Kết quả lượt luyện trước: ' + ok + '/' + total + ' câu đúng.</span>' +
+      '<button type="button" class="btn primary" id="btnRetrySame">↻ Làm lại domain này</button>';
+    root.insertBefore(msg, root.firstChild);
+    document.getElementById("btnRetrySame").onclick = startSession;
+  }
+
+  renderPick();
+})();
+</script>
+</body>
+</html>

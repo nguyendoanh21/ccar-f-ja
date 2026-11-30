@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện đề CCAR-F (Claude Certified Architect – Foundations)</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<meta name="description" content="Luyện thi CCAR-F (Claude Certified Architect – Foundations) — học theo chương, luyện đề 60 câu mô phỏng + 163 câu mở rộng, có giải thích chi tiết. Chạy offline, không cần đăng ký.">
+
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<link rel="stylesheet" href="quiz.css">
+<script>try{var s=localStorage.getItem("ccarf_theme");document.documentElement.dataset.theme=(s==="light"||s==="dark")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body>
+<div id="siteNav"></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>CCAR-F — Trang chủ</h1>
+      <div class="sub">Claude Certified Architect – Foundations · tài liệu tự biên soạn để ôn tập</div>
+    </div>
+  </header>
+
+  <div class="section-title" style="margin-top:0">Thông tin kỳ thi</div>
+  <div class="grid-cards">
+    <div class="fact"><b id="factTotal">223</b><span>câu trong bank</span></div>
+    <div class="fact"><b>120</b><span>phút</span></div>
+    <div class="fact"><b>$125</b><span>lệ phí</span></div>
+    <div class="fact"><b>720</b><span>điểm đạt / thang 1000</span></div>
+    <div class="fact"><b>12</b><span>tháng hiệu lực</span></div>
+    <div class="fact"><b>4</b><span>lượt thi / 12 tháng</span></div>
+  </div>
+
+  <div class="section-title">Chọn cách luyện</div>
+  <div class="mode-grid">
+    <a class="mode-card" href="hoc.html">
+      <span class="mode-card__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
+      <span class="mode-card__title">Học theo chương</span>
+      <span class="mode-card__desc">11 phần theo 6 chương, mỗi phần có key takeaways + kiểm tra nhanh, theo dõi tiến độ.</span>
+      <span class="mode-card__go">Mở →</span>
+    </a>
+    <a class="mode-card" href="domain.html">
+      <span class="mode-card__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></span>
+      <span class="mode-card__title">Luyện theo Domain</span>
+      <span class="mode-card__desc">Chọn 1 trong 5 domain, làm N câu, xem giải thích ngay sau mỗi câu.</span>
+      <span class="mode-card__go">Mở →</span>
+    </a>
+    <a class="mode-card" href="exam.html">
+      <span class="mode-card__icon" style="background:var(--warn-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg></span>
+      <span class="mode-card__title">Full Exam</span>
+      <span class="mode-card__desc">Đề mock 60 câu, đề mở rộng 163 câu, hoặc đề ngẫu nhiên — đếm giờ 120 phút, chấm theo thang 1000.</span>
+      <span class="mode-card__go">Mở →</span>
+    </a>
+    <a class="mode-card" href="cheatsheet.html">
+      <span class="mode-card__icon" style="background:var(--ok-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path></svg></span>
+      <span class="mode-card__title">Cheat Sheet</span>
+      <span class="mode-card__desc">Tóm tắt kiến thức trọng tâm theo 5 domain, kèm bẫy thường gặp và bảng quyết định nhanh.</span>
+      <span class="mode-card__go">Mở →</span>
+    </a>
+    <a class="mode-card" href="glossary.html">
+      <span class="mode-card__icon" style="background:var(--purple-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg></span>
+      <span class="mode-card__title">Glossary</span>
+      <span class="mode-card__desc">~95 thuật ngữ, nghĩa đúng ngữ cảnh Claude, kèm cảnh báo chỗ Google Dịch hay dịch sai.</span>
+      <span class="mode-card__go">Mở →</span>
+    </a>
+  </div>
+
+  <div class="section-title">Trọng số 5 domain</div>
+  <div class="card">
+    <div id="domainbars"></div>
+  </div>
+
+  <div class="section-title">Lịch sử làm bài</div>
+  <div id="historyBox"></div>
+
+  <footer class="page-footer">
+    Đây là tài liệu ôn tập cá nhân, tự biên soạn dựa trên outline công khai của kỳ thi, không liên kết hay được xác nhận bởi đơn vị tổ chức kỳ thi. Các câu hỏi luyện tập ở đây là mô phỏng tự biên soạn, không phải câu hỏi thật/được nhớ lại/do nhà tài trợ cung cấp. Vui lòng xác nhận lại thông tin lệ phí, điều kiện thi với đơn vị tổ chức chính thức.
+  </footer>
+</div>
+
+<script src="question-data.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+<script>
+CCARF_NAV.render("home");
+(function () {
+  var Q = window.QUESTION_DATA || [];
+  document.getElementById("factTotal").textContent = Q.length;
+
+  var counts = {};
+  Q.forEach(function (q) { counts[q.domain] = (counts[q.domain] || 0) + 1; });
+  var maxWeight = Math.max.apply(null, CCARF.DOMAINS.map(function (d) { return d.weight; }));
+  var bars = document.getElementById("domainbars");
+  bars.innerHTML = CCARF.DOMAINS.map(function (d) {
+    var pct = (d.weight / maxWeight * 100).toFixed(0);
+    var n = counts[d.code] || 0;
+    return '<div class="domainbar-row">' +
+      '<div class="lbl">' + d.code + ' · ' + d.name + ' <span style="color:var(--muted)">(' + n + ' câu)</span></div>' +
+      '<div class="domainbar-track"><div class="domainbar-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="domainbar-pct">' + d.weight + '%</div></div>';
+  }).join("");
+
+  var box = document.getElementById("historyBox");
+  var hist = [];
+  try { hist = JSON.parse(localStorage.getItem("ccarf_history") || "[]"); } catch (e) {}
+  if (!hist.length) {
+    box.innerHTML = '<div class="history-empty">' +
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg>' +
+      '<p style="margin:0;font-weight:600">Chưa có lượt làm bài nào</p>' +
+      '<p style="margin:0;font-size:13.5px;max-width:420px">Điểm số sẽ hiển thị ở đây sau khi bạn hoàn thành một lượt luyện Domain hoặc Full Exam (lưu trong trình duyệt này).</p></div>';
+  } else {
+    box.innerHTML = hist.slice(-8).reverse().map(function (h) {
+      return '<div class="history-row"><div><b>' + h.label + '</b><div style="font-size:12.5px;color:var(--muted)">' + new Date(h.at).toLocaleString("vi-VN") + '</div></div>' +
+        '<div style="font-weight:700">' + h.correct + '/' + h.total + (h.score != null ? " · " + h.score + "/1000" : "") + '</div></div>';
+    }).join("");
+  }
+})();
+</script>
+</body>
+</html>

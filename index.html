@@ -4,23 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>資格試験 練習問題</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
 <style>
   :root { --bg:#f6f5f1; --card:#fff; --text:#1f1f1f; --muted:#666; --line:#e4e2dc; --accent:#3b5bdb; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font-family:"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:56px 20px 40px; }
+  main { max-width:900px; margin:0 auto; padding:56px 20px 40px; }
   h1 { font-size:28px; margin:0 0 12px; }
   .lead { color:var(--muted); line-height:1.7; margin:0 0 32px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:18px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px;
-          text-decoration:none; color:inherit; display:block; transition:box-shadow .15s, transform .15s; }
+          text-decoration:none; color:inherit; display:flex; gap:16px; transition:box-shadow .15s, transform .15s; }
   .card:hover { box-shadow:0 6px 18px rgba(0,0,0,.08); transform:translateY(-2px); }
-  .tag { display:inline-block; font-size:12px; font-weight:700; padding:3px 9px; border-radius:6px;
-         background:#e6f4ea; color:#2b7a3d; margin-bottom:12px; }
-  .card h2 { font-size:19px; margin:0 0 8px; line-height:1.4; }
+  .card img { width:64px; height:64px; object-fit:contain; flex:0 0 64px; }
+  .badge-ph { width:64px; height:64px; flex:0 0 64px; border-radius:50%; background:#efe8fb; color:#6d4aa8;
+              display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:3px 9px; border-radius:6px; margin-bottom:10px; }
+  .card h2 { font-size:18px; margin:0 0 8px; line-height:1.4; }
   .card p { color:var(--muted); font-size:14px; line-height:1.7; margin:0 0 14px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .chip { font-size:12px; border:1px solid var(--line); background:#faf9f6; border-radius:999px; padding:4px 10px; color:#555; }
   .go { color:var(--accent); font-weight:600; font-size:14px; }
   footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); text-align:center;
@@ -30,37 +33,57 @@
 <body>
 <main>
   <h1>資格試験 練習問題</h1>
-  <p class="lead">練習したい資格を選んでください。各セットは静的 HTML のみで動作し、問題ごとの解説付きです。</p>
+  <p class="lead">練習したい資格を選んでください。問題文と選択肢、チートシートは日本語訳です（解説・画面表示はベトナム語のままです）。</p>
 
   <div class="grid">
-    <a class="card" href="ccar-f.html">
-      <span class="tag">CLAUDE</span>
-      <h2>Claude Certified Architect – Foundations<br>(CCAR-F)</h2>
-      <p>章ごとの学習（11 セクション）＋シナリオ形式の模擬問題 60 問と、ドメイン別の拡張問題 187 問（日本語訳）。</p>
-      <div class="chips">
-        <span class="chip">11 セクション</span>
-        <span class="chip">60 + 187 問</span>
-        <span class="chip">日本語</span>
+    <a class="card" href="ccao-f/index.html">
+      <img src="assets/badges/claude/CCAO-F.png" alt="">
+      <div>
+        <span class="tag" style="background:#fdf0d5;color:#9a6a12">CLAUDE</span>
+        <h2>Claude Certified Associate – Foundations<br>(CCAO-F)</h2>
+        <p>7 ドメイン別の練習または時間計測付きの Full Exam、チートシートと用語集付き。</p>
+        <div class="chips"><span class="chip">131 問</span><span class="chip">7 ドメイン</span><span class="chip">チートシート</span></div>
+        <span class="go">練習を始める →</span>
       </div>
-      <span class="go">練習を始める →</span>
     </a>
-    <a class="card" href="ccar-p.html">
-      <span class="tag" style="background:#efe8fb;color:#6d4aa8">CLAUDE</span>
-      <h2>Claude Certified Architect – Professional<br>(CCAR-P)</h2>
-      <p>config scopes、least privilege、アーキテクチャ、security、compliance、evaluation などに関する 126 問（択一・正誤・グループ分け）とトピック別チートシート（日本語訳）。</p>
-      <div class="chips">
-        <span class="chip">126 問</span>
-        <span class="chip">4 セット</span>
-        <span class="chip">Cheat sheet</span>
-        <span class="chip">日本語</span>
+
+    <a class="card" href="ccar-f/index.html">
+      <img src="assets/badges/claude/CCAR-F.png" alt="">
+      <div>
+        <span class="tag" style="background:#e6f4ea;color:#2b7a3d">CLAUDE</span>
+        <h2>Claude Certified Architect – Foundations<br>(CCAR-F)</h2>
+        <p>章ごとの学習（11 セクション）＋シナリオ形式の模擬問題 60 問と、ドメイン別の拡張問題 163 問。</p>
+        <div class="chips"><span class="chip">60 + 163 問</span><span class="chip">章ごとの学習</span><span class="chip">チートシート</span></div>
+        <span class="go">練習を始める →</span>
       </div>
-      <span class="go">練習を始める →</span>
+    </a>
+
+    <a class="card" href="ccar-p/index.html">
+      <img src="assets/badges/claude/CCAR-P.png" alt="">
+      <div>
+        <span class="tag" style="background:#efe8fb;color:#6d4aa8">CLAUDE</span>
+        <h2>Claude Certified Architect – Professional<br>(CCAR-P)</h2>
+        <p>config scopes、least privilege、アーキテクチャ、security、compliance、evaluation などの問題（択一・正誤・グループ分け）。</p>
+        <div class="chips"><span class="chip">122 + 63 問</span><span class="chip">ドメイン別</span><span class="chip">チートシート</span></div>
+        <span class="go">練習を始める →</span>
+      </div>
+    </a>
+
+    <a class="card" href="ccdv-f/index.html">
+      <div class="badge-ph">CCDV-F</div>
+      <div>
+        <span class="tag" style="background:#e3ecf5;color:#2f5d8a">CLAUDE</span>
+        <h2>Claude Certified Developer – Foundations<br>(CCDV-F)</h2>
+        <p>API の仕組み、agent/workflow、prompt・context engineering、eval、model 選択、security、tool/MCP のシナリオ問題。</p>
+        <div class="chips"><span class="chip">119 + 106 問</span><span class="chip">ドメイン別</span><span class="chip">チートシート</span></div>
+        <span class="go">練習を始める →</span>
+      </div>
     </a>
   </div>
 
   <footer>
     個人の学習用ページです。問題は公開されている練習問題をもとにした参考用で、公式試験の問題ではありません。<br>
-    原典：khanghd/cert-practice-exam（CCAR-F / CCAR-P）
+    原典：jirocert（ベトナム語版）を日本語に翻訳
   </footer>
 </main>
 </body>
